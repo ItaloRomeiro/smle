@@ -1,8 +1,11 @@
+import json
 import yaml
 import os
 import sys
 from colorama import Fore, Style, init
 from typing import Any, Dict
+from deepmerge import always_merger, Merger
+import smle
 
 
 class Parser:
@@ -44,6 +47,61 @@ class Parser:
             self._args = yaml.safe_load(f)
 
         return self._args
+    
+    def _load_yaml(self, path: str,) -> Dict[str, Any]:
+            
+        """
+        Loads a YAML file from the given path.
+
+        Logic:
+        - Attempts to open the file and parse it using yaml.safe_load().
+        - If the YAML file is empty, returns an empty dictionary.
+        - If the file does not exist, prints an error and returns {}.
+        - If the YAML has syntax errors, prints an error and returns {}.
+
+        Parameters:
+        path (str): Path to the YAML file to be loaded.
+
+        Returns:
+        Dict[str, Any]: Parsed YAML content as a dictionary.
+            Returns an empty dict if any error occurs.
+        """
+            
+        try:
+            with open(path, 'r', encoding='utf-8') as f:
+                data = yaml.safe_load(f)
+                return data if data is not None else {}
+        except FileNotFoundError:
+            print(f"Erro: Arquivo não encontrado no caminho")
+            return {}
+        
+        except yaml.YAMLError as e:
+            print("Erro ao abrir o YAML!!")   
+            return {}     
+
+
+    def _deep_merge(self, base: Dict[str, Any,], new: Dict[str, Any]) -> Dict[str, Any]:
+
+        """
+        Performs a deep merge between two dictionaries.
+
+        Logic:
+        - Uses `always_merger` to recursively combine `base` and `new`.
+        - Values in `new` always override values in `base`.
+        - Nested dictionaries are merged instead of replaced.
+
+        Parameters:
+            base (dict): The initial configuration dictionary.
+            new  (dict): The new dictionary to merge into the base.
+
+        Returns:
+            Dict[str, Any]: The resulting deep-merged dictionary.
+        """
+
+        combination = always_merger.merge(base, new)
+        return combination
+
+
 
     @property
     def args(self) -> Dict[str, Any]:
